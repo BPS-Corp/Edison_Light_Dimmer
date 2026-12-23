@@ -7,13 +7,13 @@
 
 In this project I have designed a dual trailing edge phase dimmer using a Triac as the main switching component.
 
-Originally the device hosted a webpage which was accessible on the LAN that it was connected to, but this was a bit annoying because I had to open a browser and wait for the web page to load every time I wanted to change the state of the device. I then discovered the MQTT protocol and Node-Red. check them out if you have not heard of them.
+Originally the device hosted a webpage which was accessible on the LAN that it was connected to, but this was a bit annoying because I had to open a browser and wait for the web page to load every time I wanted to change the state of the device. I then discovered the MQTT protocol and Node-RED. Check them out if you have not heard of them.
 
-MQTT is basically a light weight communication protocol which is great for microcontrollers.
+MQTT is basically a lightweight communication protocol which is great for microcontrollers.
 
-Node-Red is a flow-based development tool which is also great for home automation, you can interface almost anything to it, most notably MQTT and Home bridge.
+Node-RED is a flow-based development tool which is also great for home automation, you can interface almost anything with it, most notably MQTT and Homebridge.
 
-Home bridge allows you to create custom devices that will show up in the iOS/Mac OS Homekit app, this is how I ended up controlling this device. In Homekit the device shows up as 2 dimmable light bulbs.
+Homebridge allows you to create custom devices that will show up in the iOS/Mac OS HomeKit app, this is how I ended up controlling this device. In HomeKit the device shows up as 2 dimmable light bulbs.
 
 
  <img src="/Images/mqtt_logo.png" align="right"
@@ -24,13 +24,13 @@ Home bridge allows you to create custom devices that will show up in the iOS/Mac
 
 
 
-Node-Red also allows you to interface a Telegram bot. So, you can control almost anything in your home via the bot, for example if some over current/temperature is detected in the light dimmer, Node-Red can send me a message via telegram notifying me.
+Node-RED also allows you to interface a Telegram bot. So, you can control almost anything in your home via the bot, for example if some overcurrent/temperature is detected in the light dimmer, Node-RED can send me a message via Telegram notifying me.
 
 This device has 3 microcontrollers.
 
-1. An ESP8266 which handles the WiFi communication such as connecting to a Wifi Network, connecting MQTT server and sending/receiving data to and from that server.
+1. An ESP8266 which handles the WiFi communication such as connecting to a WiFi Network, connecting to the MQTT server and sending/receiving data to and from that server.
 2. An Arduino Nano considered as the "Sensor" controller. It collects all the recorded temperatures in the Light Dimmer, it also captures the consumed current of the device and pushes these values to the ESP8266.
-3.  Another Arduino Nano considered as the "Triac" controller. It receives a Zero-Cross signal and then calculates the trigger times for each Triac based of the desired power.
+3.  Another Arduino Nano considered as the "Triac" controller. It receives a Zero-Cross signal and then calculates the trigger times for each Triac based on the desired power.
 
 All 3 controllers are interconnected via I2C.
 
@@ -49,7 +49,7 @@ This board has the following
 - Connector to the Power Control PCB
 - Connector to the Triac PCB
 - 12[V] connector
-- A buck PSU which supply’s a 5[V] from 12[V], originally there was a 7805 but after a few months of running it I discovered that it got hot. I had a choice between adding a head sink or put a buck converter in place of the LDO. The buck converter seemed like a better idea since there would be not heat. Luckily there was enough space to mount it on the board.
+- A buck PSU which supplies a 5[V] from 12[V], originally there was a 7805 but after a few months of running it I discovered that it got hot. I had a choice between adding a heat sink or putting a buck converter in place of the LDO. The buck converter seemed like a better idea since there would be no heat. Luckily there was enough space to mount it on the board.
 
 <img src="/Images/Logic_PCB_Top_Bottom_Layout.JPG" width=55%>
 
@@ -66,7 +66,7 @@ The circuit is quite basic and a full description can be found [here](http://www
 This board has the following
 
 - 2x Triac Circuits with RC snubbers and MOVs for voltage spikes
-- A low voltage connector suppling a 5[V] rail, Ground, One-Wire and 2 Trigger lines for the optocouplers, this connector goes to the uController PCB.
+- A low voltage connector supplying a 5[V] rail, Ground, One-Wire and 2 Trigger lines for the optocouplers, this connector goes to the uController PCB.
 - A high voltage connector that has 220[VAC] input and the return chopped sinewave. This connector goes to the Power Control PCB.
 
 These photos were taken while I was assembling the device, that is why some components are missing.
@@ -84,7 +84,7 @@ To the top left you can see the switch mode PSU that provides the 12[V] rail for
 
 To the top right you can see an EMI filter.
 
-And lastly at the bottom of the encloser you can see the Power Control Board.
+And lastly at the bottom of the enclosure you can see the Power Control Board.
 
 The Power control PCB holds the following
 
@@ -105,7 +105,7 @@ Here I was fitting the heatsinks to the board, the two outer screws hold the hea
 ## Pictures and Descriptions
 
 Here we can see the dimmer interface with a website hosted on the ESP.
-The website is very responsive, and the values were updated via a WebSocket, therefore the web page did not have to refesh in order to get new data. But loading the website took a few seconds which was quite annoying
+The website is very responsive, and the values were updated via a WebSocket, therefore the web page did not have to refresh in order to get new data. But loading the website took a few seconds which was quite annoying
 
 <img src="/Images/Control_via_Ipad.gif" width=55%>
 
@@ -118,7 +118,7 @@ Here is the complete unit although the temperature sensors have not yet been ins
 <img src="/Images/Complete_Unit.JPG" width=55%>
 
 Here is a basic demonstration of the dimmer turning a single bulb on and off.
-Note the "soft start" of the bulb, theoretically this can dramatically increase the life span of the bulbs.
+Note the "soft start" of the bulb, theoretically this can dramatically increase the lifespan of the bulbs.
 
 <img src="/Images/Testing.gif" width=55%>
 
@@ -128,15 +128,15 @@ Note the "soft start" of the bulb, theoretically this can dramatically increase 
 
 2. The Inductors L1 and L3, L2 and L4 are in parallel, which reduces the current between the inductors by half, this was done to reduce the amount of heat that each inductor would emit but, doing so reduces the inductance by half.
 
-3. The temperature sensors are interfaced with a One-Wire Interface. With 6 of these sensors a lot of electrical noise is generated when communicating with them. This noise is somehow propagated to the cut sinusoid and an audible ringing noise is apparent, which emits from the bulbs. I have not investigated ways to emit, or evening reduce this "electrical/ audible" noise. But maybe reducing the clock speed of the One-Wire bus could help. After speaking to a Professor about this issue, he mentioned that my track layout on the PCB is most likely the issue. If I create another revision of this project I would most likely change the temperature sensors to some thermocouples or thermistors and have a multiplexor and opamp to measure the temperatures. 
+3. The temperature sensors are interfaced with a One-Wire Interface. With 6 of these sensors a lot of electrical noise is generated when communicating with them. This noise is somehow propagated to the cut sinusoid and an audible ringing noise is apparent, which emits from the bulbs. I have not investigated ways to eliminate, or even reduce this "electrical/ audible" noise. But maybe reducing the clock speed of the One-Wire bus could help. After speaking to a Professor about this issue, he mentioned that my track layout on the PCB is most likely the issue. If I created another revision of this project I would most likely change the temperature sensors to some thermocouples or thermistors and have a multiplexor and opamp to measure the temperatures. 
 
-4. Implementing 3 uControllers is defiantly over kill but it makes things much easier when programing these devices. If I would put everything onto the ESP8266 it would be more challenging to code since I would have to think about all the different types of interrupts that would occur when dealing with the Wifi, Triacs, Zero-Crossing, One-Wire, etc. The Wifi library is a huge black box that just works. I did not want to spend time diving into the Wifi library to see how I could make things more efficient.
+4. Implementing 3 uControllers is definitely overkill but it makes things much easier when programming these devices. If I put everything onto the ESP8266 it would be more challenging to code since I would have to think about all the different types of interrupts that would occur when dealing with the WiFi, Triacs, Zero-Crossing, One-Wire, etc. The WiFi library is a huge black box that just works. I did not want to spend time diving into the WiFi library to see how I could make things more efficient.
 
-5. Almost all these components (encloser, heatsinks, relays, EMI filter, PSU) were purchased from gme.cz 
+5. Almost all these components (enclosure, heatsinks, relays, EMI filter, PSU) were purchased from gme.cz 
 
 6. The ESP8266 comes in different sizes, if you do plan to fabricate the PCBs ensure you buy the correct ESP8266 board.
 
-7. The Code provided requires a MQTT server on the LAN it connects to, in the WiFi_code you can find the topics which the board will be publishing and subscribed to.
+7. The Code provided requires an MQTT server on the LAN it connects to, in the WiFi_code you can find the topics which the board will be publishing and subscribing to.
 
 ## Orders
 
